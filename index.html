@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athlete Intelligence Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f8f6;color:#111;min-height:100vh;padding:24px 20px;max-width:480px;margin:0 auto}
+.step{display:none}.step.active{display:block}
+h1{font-size:22px;font-weight:500;color:#111;margin-bottom:3px}
+.subtitle{font-size:13px;color:#888;margin-bottom:1.5rem}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:4px}
+.card{background:#fff;border:1px solid #e8e8e4;border-radius:12px;padding:16px;margin-bottom:12px}
+.scard{background:#f4f4f0;border-radius:8px;padding:10px 12px}
+.slabel{font-size:11px;color:#aaa;margin:0 0 2px}
+.sval{font-size:15px;font-weight:500;color:#111;margin:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.field label{font-size:12px;color:#666;display:block;margin-bottom:5px}
+.field:last-child{margin-bottom:0}
+input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#111;background:#fff;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#111}
+textarea{resize:vertical;font-size:13px}
+button{width:100%;padding:12px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #ddd;background:#fff;color:#111;font-family:inherit;transition:background 0.15s}
+button.primary{background:#111;color:#fff;border-color:#111}
+button.primary:hover{background:#333}
+button.primary:disabled{background:#ccc;border-color:#ccc;cursor:not-allowed}
+button.ghost{background:transparent;border:none;color:#aaa;font-size:13px;margin-top:4px}
+button.ghost:hover{color:#666}
+.dz{border:1.5px dashed #ccc;border-radius:12px;padding:36px 20px;text-align:center;cursor:pointer;transition:border-color 0.15s;background:#fff}
+.dz:hover,.dz.over{border-color:#111}
+.dz-icon{font-size:28px;color:#bbb;margin-bottom:8px}
+.dz-title{font-size:14px;font-weight:500;color:#111;margin-bottom:3px}
+.dz-sub{font-size:12px;color:#aaa}
+.zbar-wrap{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.zbar-label{font-size:11px;color:#aaa;width:96px;flex-shrink:0}
+.zbar{height:5px;background:#eee;border-radius:3px;overflow:hidden;flex:1}
+.zfill{height:100%;border-radius:3px;background:#888}
+.zbar-pct{font-size:11px;color:#888;width:28px;text-align:right}
+.sig-g{color:#1D9E75;font-size:11px;margin-top:4px;min-height:14px}
+.sig-w{color:#BA7517;font-size:11px;margin-top:4px;min-height:14px}
+.sig-b{color:#D85A30;font-size:11px;margin-top:4px;min-height:14px}
+.sig-empty{font-size:11px;margin-top:4px;min-height:14px}
+.err{margin-top:10px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;font-size:13px;color:#dc2626;display:none}
+.divider{border:none;border-top:1px solid #eee;margin:1rem 0}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;border:1px solid #e8e8e4;color:#888;margin:2px}
+.analysis-box{background:#fff;border:1px solid #e8e8e4;border-radius:12px;padding:16px;margin-bottom:12px}
+.a-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:5px}
+.a-body{font-size:14px;line-height:1.65;color:#111}
+.result-stat{background:#f4f4f0;border-radius:8px;padding:10px 12px}
+.result-stat-label{font-size:11px;color:#aaa;margin:0 0 2px}
+.result-stat-val{font-size:20px;font-weight:500;margin:0}
+.result-stat-sub{font-size:11px;color:#aaa;margin:3px 0 0}
+.spinner{width:28px;height:28px;border:2px solid #eee;border-top-color:#111;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.analyzing-wrap{text-align:center;padding:60px 20px}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.edit-btn{font-size:11px;padding:4px 10px;background:transparent;border:1px solid #ddd;border-radius:6px;color:#aaa;cursor:pointer;width:auto}
+.baseline-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.copy-wrap{margin-top:12px;padding:12px;background:#f4f4f0;border-radius:8px}
+.copy-label{font-size:11px;color:#aaa;margin-bottom:6px}
+.copy-box{font-size:12px;color:#555;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow-y:auto;background:#fff;border:1px solid #eee;border-radius:6px;padding:10px;font-family:monospace}
+.copy-btn{margin-top:8px;padding:8px;font-size:12px;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- STEP: SETUP -->
+<div class="step active" id="s-setup">
+  <div class="eyebrow">Athlete Intelligence Platform</div>
+  <h1>Your Profile</h1>
+  <p class="subtitle">Set up your baselines once. Used for every session analysis.</p>
+
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Identity</div>
+    <div class="two-col">
+      <div class="field"><label>Name</label><input type="text" id="b-name" placeholder="e.g. Rick"></div>
+      <div class="field"><label>Primary sport</label>
+        <select id="b-sport">
+          <option value="triathlete">Triathlete</option>
+          <option value="runner">Runner</option>
+          <option value="cyclist">Cyclist</option>
+          <option value="swimmer">Swimmer</option>
+          <option value="other">Other endurance</option>
+        </select>
+      </div>
+      <div class="field"><label>Age</label><input type="number" id="b-age" placeholder="27"></div>
+      <div class="field"><label>Weight (lbs)</label><input type="number" id="b-weight" placeholder="154"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Recovery baselines</div>
+    <div class="two-col">
+      <div class="field"><label>HRV baseline (ms)</label><input type="number" id="b-hrv" placeholder="43"></div>
+      <div class="field"><label>Resting HR (bpm)</label><input type="number" id="b-rhr" placeholder="54"></div>
+      <div class="field"><label>Max HR (bpm)</label><input type="number" id="b-maxhr" placeholder="206"></div>
+      <div class="field"><label>LT heart rate (bpm)</label><input type="number" id="b-lthr" placeholder="182"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Performance baselines</div>
+    <div class="two-col">
+      <div class="field"><label>Cycling FTP (watts)</label><input type="number" id="b-ftp" placeholder="238"></div>
+      <div class="field"><label>Run VO2max (Garmin)</label><input type="number" id="b-vo2" placeholder="56"></div>
+      <div class="field"><label>Marathon PR</label><input type="text" id="b-mar" placeholder="3:30:10"></div>
+      <div class="field"><label>Half marathon PR</label><input type="text" id="b-half" placeholder="1:40:00"></div>
+    </div>
+    <div class="field" style="margin-top:2px"><label>Next race and goal</label><input type="text" id="b-race" placeholder="Muncie 70.3 July 12 — sub 5:00"></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Background context</div>
+    <div class="field" style="margin-bottom:0"><label>Training history, known limiters, injury history, goals</label>
+      <textarea id="b-context" rows="4" placeholder="e.g. 2.5 years training, debut Ironman May 2026, primary limiter is off-bike run durability, targeting sub-3:20 marathon in November..."></textarea>
+    </div>
+  </div>
+
+  <button class="primary" onclick="saveProfile()">Save profile and continue →</button>
+  <div class="err" id="setup-err"></div>
+</div>
+
+<!-- STEP: UPLOAD -->
+<div class="step" id="s-upload">
+  <div class="header-row">
+    <div>
+      <div class="eyebrow">Athlete Intelligence</div>
+      <h1 id="u-name">Session Analyzer</h1>
+    </div>
+    <button class="edit-btn" onclick="showStep('s-setup')">Edit profile</button>
+  </div>
+
+  <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondrop="onDrop(event)" ondragover="onOver(event)" ondragleave="onLeave()">
+    <div class="dz-icon"><i class="ti ti-upload"></i></div>
+    <div class="dz-title">Drop your FIT file here</div>
+    <div class="dz-sub">Tap to browse — .fit or .zip from Garmin</div>
+    <input type="file" id="fi" accept=".fit,.zip" style="display:none" onchange="onFile(this.files[0])">
+  </div>
+  <div class="err" id="upload-err"></div>
+
+  <div style="margin-top:1.5rem">
+    <div class="eyebrow" style="margin-bottom:10px">Your baselines</div>
+    <div class="baseline-grid" id="baseline-display"></div>
+  </div>
+</div>
+
+<!-- STEP: INPUTS -->
+<div class="step" id="s-inputs">
+  <div class="eyebrow">Athlete Intelligence</div>
+  <h1 style="margin-bottom:1rem" id="inputs-name">Session Analysis</h1>
+
+  <div id="parsed-preview" style="margin-bottom:1rem"></div>
+
+  <div class="two-col" style="margin-bottom:12px">
+    <div>
+      <label style="font-size:12px;color:#666;display:block;margin-bottom:5px">Morning HRV (ms)</label>
+      <input type="number" id="i-hrv" placeholder="e.g. 41" oninput="chkBtn()">
+      <div id="sig-hrv" class="sig-empty"></div>
+    </div>
+    <div>
+      <label style="font-size:12px;color:#666;display:block;margin-bottom:5px">Morning RHR (bpm)</label>
+      <input type="number" id="i-rhr" placeholder="e.g. 54" oninput="chkBtn()">
+      <div id="sig-rhr" class="sig-empty"></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Recent training context <span style="color:#aaa;font-weight:400">(last 3–7 days)</span></label>
+    <textarea id="i-context" rows="4" placeholder="e.g. Monday rest, Tuesday 5x3min VO2max intervals (peak HR 192), Wednesday Z2 bike 75min at 177W, Thursday is today..."></textarea>
+  </div>
+
+  <div class="field">
+    <label>Session notes <span style="color:#aaa;font-weight:400">(optional)</span></label>
+    <input type="text" id="i-notes" placeholder="legs felt heavy, hot outside, first brick back...">
+  </div>
+
+  <div class="card" style="margin-bottom:1rem">
+    <div class="eyebrow" style="margin-bottom:8px">How this works</div>
+    <p style="font-size:13px;color:#666;line-height:1.6">This tool parses your FIT file and packages your data for Claude AI to analyze. Tap the button below to copy your session data, then paste it into <a href="https://claude.ai" target="_blank" style="color:#111;font-weight:500">claude.ai</a> to get your personalized analysis.</p>
+  </div>
+
+  <button class="primary" id="btn-analyze" onclick="prepareAnalysis()" disabled>Prepare analysis →</button>
+  <button class="ghost" onclick="goBack()">← Upload different file</button>
+</div>
+
+<!-- STEP: READY -->
+<div class="step" id="s-ready">
+  <div class="eyebrow">Athlete Intelligence</div>
+  <h1 style="margin-bottom:4px">Ready to analyze</h1>
+  <p class="subtitle">Copy the text below and paste it into Claude.</p>
+
+  <div style="margin-bottom:1rem">
+    <div class="two-col">
+      <div class="result-stat" id="r-hrv"></div>
+      <div class="result-stat" id="r-rhr"></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem" id="r-chips"></div>
+
+  <div class="copy-wrap">
+    <div class="copy-label">Your session data — copy and paste into Claude</div>
+    <div class="copy-box" id="copy-text"></div>
+    <button class="primary copy-btn" onclick="copyText()" id="copy-btn">Copy to clipboard</button>
+  </div>
+
+  <div style="margin-top:1rem;padding:12px;background:#f4f4f0;border-radius:8px;font-size:13px;color:#666;line-height:1.6">
+    <strong style="color:#111">Next step:</strong> Open <a href="https://claude.ai" target="_blank" style="color:#111;font-weight:500">claude.ai</a>, paste the copied text, and send it. Claude will return your full session analysis.
+  </div>
+
+  <button class="ghost" style="margin-top:1rem" onclick="resetAll()">← Analyze another session</button>
+</div>
+
+<script>
+var pd=null,profile=null,msgText='';
+
+function showStep(id){document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active');}
+
+function saveProfile(){
+  var name=document.getElementById('b-name').value.trim();
+  if(!name){showErr('setup-err','Please enter your name.');return;}
+  document.getElementById('setup-err').style.display='none';
+  var maxhr=parseInt(document.getElementById('b-maxhr').value)||206;
+  var hrv=parseInt(document.getElementById('b-hrv').value)||43;
+  var rhr=parseInt(document.getElementById('b-rhr').value)||54;
+  profile={
+    name:name,sport:document.getElementById('b-sport').value,
+    age:document.getElementById('b-age').value||'--',
+    weight:document.getElementById('b-weight').value||'--',
+    hrv:hrv,rhr:rhr,maxhr:maxhr,
+    lthr:parseInt(document.getElementById('b-lthr').value)||Math.round(maxhr*0.885),
+    ftp:parseInt(document.getElementById('b-ftp').value)||null,
+    vo2:document.getElementById('b-vo2').value||null,
+    marathon:document.getElementById('b-mar').value||null,
+    half:document.getElementById('b-half').value||null,
+    race:document.getElementById('b-race').value||null,
+    context:document.getElementById('b-context').value||null,
+  };
+  renderBaselineDisplay();
+  document.getElementById('u-name').textContent=name+"'s Session Analyzer";
+  document.getElementById('inputs-name').textContent=name+" // Session Analysis";
+  showStep('s-upload');
+}
+
+function renderBaselineDisplay(){
+  if(!profile)return;
+  var items=[['HRV baseline',profile.hrv+' ms'],['RHR baseline',profile.rhr+' bpm'],['Max HR',profile.maxhr+' bpm'],['LT heart rate',profile.lthr+' bpm']];
+  if(profile.ftp)items.push(['FTP',profile.ftp+'W']);
+  if(profile.vo2)items.push(['Run VO2max',profile.vo2]);
+  document.getElementById('baseline-display').innerHTML=items.map(function(i){return'<div class="scard"><p class="slabel">'+i[0]+'</p><p class="sval">'+i[1]+'</p></div>';}).join('');
+}
+
+function showErr(id,msg){var el=document.getElementById(id);el.textContent=msg;el.style.display='block';}
+function onOver(e){e.preventDefault();document.getElementById('dz').classList.add('over');}
+function onLeave(){document.getElementById('dz').classList.remove('over');}
+function onDrop(e){e.preventDefault();onLeave();if(e.dataTransfer.files[0])onFile(e.dataTransfer.files[0]);}
+function goBack(){showStep('s-upload');}
+function resetAll(){pd=null;document.getElementById('i-hrv').value='';document.getElementById('i-rhr').value='';document.getElementById('i-context').value='';document.getElementById('i-notes').value='';showStep('s-upload');}
+
+function onFile(file){
+  if(!file)return;
+  document.getElementById('upload-err').style.display='none';
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      var res=parseFit(new Uint8Array(e.target.result));
+      if(!res){showErr('upload-err','Could not parse this file. Make sure it is a valid Garmin FIT file.');return;}
+      pd=res;pd.name=file.name;
+      renderParsed();showStep('s-inputs');
+    }catch(ex){showErr('upload-err','Read error: '+ex.message);}
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function parseFit(bytes){
+  if(bytes.length<14)return null;
+  var hSz=bytes[0],offset=hSz,defs={};
+  var hrs=[],spds=[],pwrs=[],dists=[];
+  var fm={3:'hr',6:'spd',7:'pwr',5:'dist'};
+  try{
+    var dSz=bytes[4]|(bytes[5]<<8)|(bytes[6]<<16)|(bytes[7]<<24);
+    while(offset<hSz+dSz-2&&offset<bytes.length-1){
+      var h=bytes[offset++];
+      if(offset>=bytes.length)break;
+      if(h&0x80){var ln2=(h>>5)&3,d2=defs[ln2];if(d2){var s2=0;for(var i=0;i<d2.f.length;i++)s2+=d2.f[i].s;offset+=s2;}else offset++;continue;}
+      var isDef=!!(h&0x40),lmn=h&0xF;
+      if(isDef){
+        offset++;var arch=bytes[offset++];
+        var gmn=arch===0?(bytes[offset]|(bytes[offset+1]<<8)):((bytes[offset]<<8)|bytes[offset+1]);
+        offset+=2;var nf=bytes[offset++],flds=[];
+        for(var i=0;i<nf;i++){flds.push({n:bytes[offset],s:bytes[offset+1]});offset+=3;}
+        if(h&0x20){var nd=bytes[offset++];for(var i=0;i<nd;i++)offset+=3;}
+        defs[lmn]={gmn:gmn,f:flds,arch:arch};
+      }else{
+        var def=defs[lmn];if(!def){offset++;continue;}
+        var tot=0;for(var i=0;i<def.f.length;i++)tot+=def.f[i].s;
+        if(offset+tot>bytes.length)break;
+        var msg={};
+        for(var i=0;i<def.f.length;i++){
+          var fi=def.f[i],v=0;
+          if(def.arch===0){for(var b=0;b<fi.s;b++)v|=bytes[offset+b]<<(b*8);}
+          else{for(var b=0;b<fi.s;b++)v=(v<<8)|bytes[offset+b];}
+          offset+=fi.s;
+          var inv=(fi.s===1&&v===0xFF)||(fi.s===2&&v===0xFFFF)||(fi.s===4&&(v>>>0)===0xFFFFFFFF);
+          if(!inv&&fm[fi.n])msg[fm[fi.n]]=v;
+        }
+        if(def.gmn===20&&msg.hr){
+          hrs.push(msg.hr);
+          if(msg.spd&&msg.spd>0)spds.push(msg.spd/1000);
+          if(msg.pwr&&msg.pwr>10&&msg.pwr<2000)pwrs.push(msg.pwr);
+          if(msg.dist)dists.push(msg.dist/100);
+        }
+      }
+    }
+  }catch(e){}
+  if(hrs.length<10)return null;
+  var avgHR=Math.round(hrs.reduce(function(a,b){return a+b},0)/hrs.length);
+  var peakHR=Math.max.apply(null,hrs);
+  var avgSpd=spds.length?spds.reduce(function(a,b){return a+b},0)/spds.length:0;
+  var avgPwr=pwrs.length?Math.round(pwrs.reduce(function(a,b){return a+b},0)/pwrs.length):null;
+  var distMi=dists.length?Math.round(dists[dists.length-1]/1609.34*100)/100:0;
+  var durSec=hrs.length;
+  var sport='unknown',pace='--';
+  if(avgSpd>0){
+    if(avgSpd<4){sport='running';var ps=1609.34/avgSpd;pace=Math.floor(ps/60)+':'+(Math.round(ps%60)<10?'0':'')+Math.round(ps%60)+'/mi';}
+    else if(avgSpd>5){sport='cycling';pace=Math.round(avgSpd*2.237*10)/10+' mph';}
+    else sport='swimming';
+  }
+  var mxhr=profile?profile.maxhr:206;
+  var zb=[0,Math.round(mxhr*0.65),Math.round(mxhr*0.73),Math.round(mxhr*0.75),Math.round(mxhr*0.82),Math.round(mxhr*0.89),999];
+  var zn=['Z1 recovery','Z2 aerobic','Z2-Z3 border','Z3 tempo','Z4 threshold','Z5 VO2max'];
+  var zc=new Array(6).fill(0);
+  hrs.forEach(function(h){for(var i=0;i<zb.length-1;i++){if(h>=zb[i]&&h<zb[i+1]){zc[i]++;break;}}});
+  var zones=zn.map(function(n,i){return{name:n,pct:Math.round(zc[i]/hrs.length*100),mins:Math.round(zc[i]/60*10)/10};});
+  return{sport:sport,durSec:durSec,durFmt:Math.floor(durSec/3600)+'h '+Math.floor((durSec%3600)/60)+'m',distMi:distMi,avgHR:avgHR,peakHR:peakHR,pace:pace,avgPwr:avgPwr,zones:zones};
+}
+
+function renderParsed(){
+  if(!pd)return;
+  var stats=[['Sport',pd.sport.charAt(0).toUpperCase()+pd.sport.slice(1)],['Duration',pd.durFmt],['Distance',pd.distMi+' mi'],['Avg HR',pd.avgHR+' bpm'],['Peak HR',pd.peakHR+' bpm'],['Pace/speed',pd.pace]];
+  if(pd.avgPwr)stats.push(['Avg power',pd.avgPwr+'W']);
+  var zHtml=pd.zones.filter(function(z){return z.pct>0;}).map(function(z){
+    return'<div class="zbar-wrap"><div class="zbar-label">'+z.name+'</div><div class="zbar"><div class="zfill" style="width:'+z.pct+'%"></div></div><div class="zbar-pct">'+z.pct+'%</div></div>';
+  }).join('');
+  document.getElementById('parsed-preview').innerHTML=
+    '<div style="padding:14px;background:#f4f4f0;border-radius:10px;margin-bottom:4px">'+
+    '<div class="eyebrow" style="margin-bottom:8px">Session parsed ✓</div>'+
+    '<div style="font-size:11px;color:#aaa;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+pd.name+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'+
+    stats.map(function(s){return'<div class="scard"><p class="slabel">'+s[0]+'</p><p class="sval" style="font-size:13px">'+s[1]+'</p></div>';}).join('')+
+    '</div><div class="eyebrow" style="margin-bottom:8px">HR zones</div>'+zHtml+'</div>';
+}
+
+function chkBtn(){
+  var hrv=parseInt(document.getElementById('i-hrv').value);
+  var rhr=parseInt(document.getElementById('i-rhr').value);
+  var bhrv=profile?profile.hrv:43,brhr=profile?profile.rhr:54;
+  var hs=document.getElementById('sig-hrv'),rs=document.getElementById('sig-rhr');
+  hs.className='sig-empty';rs.className='sig-empty';
+  if(hrv){
+    if(hrv>=bhrv){hs.className='sig-g';hs.textContent='At baseline';}
+    else if(hrv>=bhrv-5){hs.className='sig-w';hs.textContent='Slightly suppressed';}
+    else{hs.className='sig-b';hs.textContent='Suppressed';}
+  }else hs.textContent='';
+  if(rhr){
+    if(rhr<=brhr){rs.className='sig-g';rs.textContent='At baseline';}
+    else if(rhr<=brhr+4){rs.className='sig-w';rs.textContent='Slightly elevated';}
+    else{rs.className='sig-b';rs.textContent='Elevated';}
+  }else rs.textContent='';
+  document.getElementById('btn-analyze').disabled=!(hrv&&rhr);
+}
+
+function prepareAnalysis(){
+  if(!pd||!profile)return;
+  var hrv=document.getElementById('i-hrv').value;
+  var rhr=document.getElementById('i-rhr').value;
+  var ctx=document.getElementById('i-context').value;
+  var notes=document.getElementById('i-notes').value;
+  var zoneText=pd.zones.filter(function(z){return z.pct>0;}).map(function(z){return z.name+' '+z.mins+'min ('+z.pct+'%)';}).join(', ');
+
+  msgText='[SESSION ANALYSIS REQUEST]\n\n'+
+    'ATHLETE: '+profile.name+' | '+profile.sport+' | Age '+profile.age+' | '+profile.weight+'lbs\n'+
+    'BASELINES: HRV '+profile.hrv+'ms | RHR '+profile.rhr+'bpm | Max HR '+profile.maxhr+'bpm | LT HR '+profile.lthr+'bpm'+
+    (profile.ftp?' | FTP '+profile.ftp+'W':'')+
+    (profile.vo2?' | Run VO2max '+profile.vo2:'')+
+    (profile.marathon?' | Marathon PR '+profile.marathon:'')+
+    (profile.half?' | Half PR '+profile.half:'')+'\n'+
+    (profile.race?'NEXT RACE: '+profile.race+'\n':'')+
+    (profile.context?'BACKGROUND: '+profile.context+'\n':'')+
+    '\nSESSION: Sport '+pd.sport+' | Duration '+pd.durFmt+' | Distance '+pd.distMi+'mi'+
+    ' | Avg HR '+pd.avgHR+'bpm | Peak HR '+pd.peakHR+'bpm | Pace '+pd.pace+
+    (pd.avgPwr?' | Avg power '+pd.avgPwr+'W':'')+
+    '\nHR ZONES: '+zoneText+
+    '\nMORNING RECOVERY: HRV '+hrv+'ms (baseline '+profile.hrv+') | RHR '+rhr+'bpm (baseline '+profile.rhr+')'+
+    (ctx?'\nRECENT TRAINING: '+ctx:'')+
+    (notes?'\nSESSION NOTES: '+notes:'');
+
+  var bhrv=profile.hrv,brhr=profile.rhr;
+  var hi=parseInt(hrv),ri=parseInt(rhr);
+  var hcol=hi>=bhrv?'#1D9E75':hi>=bhrv-5?'#BA7517':'#D85A30';
+  var rcol=ri<=brhr?'#1D9E75':ri<=brhr+4?'#BA7517':'#D85A30';
+  var hlbl=hi>=bhrv?'At baseline':hi>=bhrv-5?'Slightly suppressed':'Suppressed';
+  var rlbl=ri<=brhr?'At baseline':ri<=brhr+4?'Slightly elevated':'Elevated';
+
+  document.getElementById('r-hrv').innerHTML='<p class="result-stat-label">HRV this morning</p><p class="result-stat-val" style="color:'+hcol+'">'+hrv+' <span style="font-size:13px;color:#aaa">ms</span></p><p class="result-stat-sub">'+hlbl+' (baseline '+bhrv+')</p>';
+  document.getElementById('r-rhr').innerHTML='<p class="result-stat-label">RHR this morning</p><p class="result-stat-val" style="color:'+rcol+'">'+rhr+' <span style="font-size:13px;color:#aaa">bpm</span></p><p class="result-stat-sub">'+rlbl+' (baseline '+brhr+')</p>';
+
+  var chips=[pd.sport,pd.durFmt,pd.distMi+' mi','avg '+pd.avgHR+' bpm','peak '+pd.peakHR+' bpm'];
+  if(pd.avgPwr)chips.push(pd.avgPwr+'W avg');
+  document.getElementById('r-chips').innerHTML=chips.map(function(c){return'<span class="chip">'+c+'</span>';}).join('');
+  document.getElementById('copy-text').textContent=msgText;
+  showStep('s-ready');
+}
+
+function copyText(){
+  navigator.clipboard.writeText(msgText).then(function(){
+    var btn=document.getElementById('copy-btn');
+    btn.textContent='Copied ✓';
+    setTimeout(function(){btn.textContent='Copy to clipboard';},2000);
+  }).catch(function(){
+    document.getElementById('copy-text').select();
+    document.execCommand('copy');
+  });
+}
+</script>
+</body>
+</html>
